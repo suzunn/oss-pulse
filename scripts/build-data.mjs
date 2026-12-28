@@ -19,6 +19,12 @@ const headers = {
   "X-GitHub-Api-Version": "2022-11-28",
 };
 
+/**
+ * Fetch a GitHub API resource using the configured token.
+ * @param {string} path API path beginning with `/`.
+ * @returns {Promise<any>} Parsed JSON response.
+ * @throws {Error} If GitHub returns a non-success status.
+ */
 async function api(path) {
   const res = await fetch(`${API}${path}`, { headers });
   if (!res.ok) {
@@ -27,6 +33,13 @@ async function api(path) {
   return res.json();
 }
 
+/**
+ * Search issues and pull requests, fetching at most `maxPages` of 100 results.
+ * The reported total may exceed the number of items retrieved.
+ * @param {string} query GitHub search query.
+ * @param {number} [maxPages=5] Maximum number of result pages to fetch.
+ * @returns {Promise<{total: number, items: object[]}>} Match count and retrieved items.
+ */
 async function searchAll(query, maxPages = 5) {
   const items = [];
   let total = 0;
@@ -41,20 +54,39 @@ async function searchAll(query, maxPages = 5) {
   return { total, items };
 }
 
+/**
+ * Return the UTC calendar date a number of days before the current date.
+ * @param {number} days Number of days to subtract.
+ * @returns {string} Date in YYYY-MM-DD format.
+ */
 function isoDaysAgo(days) {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - days);
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Remove the GitHub API repository prefix from a repository URL.
+ * @param {string} repositoryUrl GitHub API repository URL.
+ * @returns {string} Repository name in owner/repository form.
+ */
 function repoFromUrl(repositoryUrl) {
   return repositoryUrl.replace(`${API}/repos/`, "");
 }
 
+/**
+ * Extract the year and month from an ISO-formatted date string.
+ * @param {string} dateStr ISO-formatted date or timestamp.
+ * @returns {string} Month in YYYY-MM format.
+ */
 function monthKey(dateStr) {
   return dateStr.slice(0, 7);
 }
 
+/**
+ * List the current UTC month and preceding eleven months in ascending order.
+ * @returns {string[]} Month keys in YYYY-MM format.
+ */
 function lastTwelveMonthKeys() {
   const keys = [];
   const now = new Date();
